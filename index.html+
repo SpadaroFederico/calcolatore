@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calcolatore Rata Prestito</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface-2: #f1efe8;
+    --text: #1a1a1a;
+    --text-muted: #6b6b66;
+    --border: rgba(0,0,0,0.12);
+    --accent: #185fa5;
+    --accent-bg: #e6f1fb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 24px 16px;
+  }
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0 0 4px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0 0 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  input, select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b66' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .info {
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin: 16px 0 20px;
+  }
+  .results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .stat .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0 0 6px;
+  }
+  .stat .value {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0;
+    color: var(--text);
+  }
+  .stat.highlight .value { color: var(--accent); }
+  .detail {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .detail strong { color: var(--text); font-weight: 500; }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Calcolatore rata prestito</h1>
+    <p class="subtitle">Simulazione su ammortamento alla francese a rata costante.</p>
+
+    <div class="grid">
+      <div>
+        <label for="importo">Importo richiesto (€)</label>
+        <input type="number" id="importo" value="20000" min="1000" step="500" />
+      </div>
+      <div>
+        <label for="tan">TAN</label>
+        <select id="tan">
+          <option value="7">7,0 %</option>
+          <option value="7.5">7,5 %</option>
+          <option value="8">8,0 %</option>
+        </select>
+      </div>
+      <div>
+        <label for="durata">Durata</label>
+        <select id="durata">
+          <option value="36">36 mesi</option>
+          <option value="48">48 mesi</option>
+          <option value="60" selected>60 mesi</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="istruttoria">Spese istruttoria (€)</label>
+        <input type="number" id="istruttoria" value="300" min="0" step="50" />
+      </div>
+      <div>
+        <label for="polizza">Polizza (€)</label>
+        <input type="number" id="polizza" value="800" min="0" step="50" />
+      </div>
+    </div>
+
+    <div class="info">
+      ℹ︎ Istruttoria e polizza sono finanziate all'interno dell'importo: capitale = richiesto + istruttoria + polizza.
+    </div>
+
+    <div class="results">
+      <div class="stat">
+        <p class="label">Capitale finanziato</p>
+        <p class="value" id="out-capitale">—</p>
+      </div>
+      <div class="stat highlight">
+        <p class="label">Rata mensile</p>
+        <p class="value" id="out-rata">—</p>
+      </div>
+      <div class="stat">
+        <p class="label">Totale da restituire</p>
+        <p class="value" id="out-totale">—</p>
+      </div>
+    </div>
+
+    <p class="detail" id="out-dettaglio"></p>
+  </div>
+  <footer>Calcolo indicativo — non costituisce offerta contrattuale.</footer>
+
+<script>
+(function(){
+  const fmt = new Intl.NumberFormat('it-IT', { style:'currency', currency:'EUR', maximumFractionDigits: 2 });
+  const $ = id => document.getElementById(id);
+  const ids = ['importo','tan','durata','istruttoria','polizza'];
+
+  function calc(){
+    const importo = parseFloat($('importo').value) || 0;
+    const tan = parseFloat($('tan').value) / 100;
+    const n = parseInt($('durata').value, 10);
+    const istr = parseFloat($('istruttoria').value) || 0;
+    const pol = parseFloat($('polizza').value) || 0;
+    const C = importo + istr + pol;
+    const i = tan / 12;
+    const rata = i === 0 ? C / n : C * i / (1 - Math.pow(1 + i, -n));
+    const totale = rata * n;
+    const interessi = totale - C;
+
+    $('out-capitale').textContent = fmt.format(C);
+    $('out-rata').textContent = fmt.format(rata);
+    $('out-totale').textContent = fmt.format(totale);
+    $('out-dettaglio').innerHTML =
+      'Di cui interessi: <strong>' + fmt.format(interessi) + '</strong> · ' +
+      n + ' rate da ' + fmt.format(rata);
+  }
+
+  ids.forEach(id => $(id).addEventListener('input', calc));
+  calc();
+})();
+</script>
+</body>
+</html>
